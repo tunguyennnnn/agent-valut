@@ -1,66 +1,45 @@
-## Foundry
+# agent-vault
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+Constrained wallets for agents: ERC-4337 accounts, policy paymasters, and session keys so an agent can spend — only within limits you set.
 
-Foundry consists of:
+## Layout
 
-- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
-- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
-- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
-- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
-
-## Documentation
-
-https://book.getfoundry.sh/
-
-## Usage
-
-### Build
-
-```shell
-$ forge build
+```
+src/           # Solidity (Foundry)
+script/        # Forge deploy scripts
+test/          # Forge tests
+test-script/   # TypeScript off-chain scripts (pseudo-bundler, later agent)
 ```
 
-### Test
+## Setup
 
-```shell
-$ forge test
+```sh
+# Solidity deps already via forge install
+forge build
+
+# Off-chain
+npm install
+cp .env.example .env   # then set ACCOUNT_ADDRESS
 ```
 
-### Format
+## Local flow
 
-```shell
-$ forge fmt
+```sh
+# terminal 1
+anvil
+
+# deploy EntryPoint (from eth-infinitism clone, v0.8 or v0.9 — match SimpleAccount constant)
+# deploy SimpleAccount:
+forge script script/DeploySimpleAccount.s.sol --rpc-url http://127.0.0.1:8545 --broadcast
+
+# fund account ETH + EntryPoint deposit (see tutorial), then:
+npm run userop
 ```
 
-### Gas Snapshots
+## Scripts
 
-```shell
-$ forge snapshot
-```
-
-### Anvil
-
-```shell
-$ anvil
-```
-
-### Deploy
-
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
-```
-
-### Cast
-
-```shell
-$ cast <subcommand>
-```
-
-### Help
-
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
-```
+| Command             | What                                      |
+| ------------------- | ----------------------------------------- |
+| `npm run userop`    | Sign UserOp + `handleOps` (you = bundler) |
+| `npm run typecheck` | `tsc --noEmit`                            |
+| `forge test`        | Solidity tests                            |
